@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Nexora Coin | التعدين والإيردروب</title>
+  <!-- مكتبة تليجرام ويب أب -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <!-- خط عربي عصري -->
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #090b10;
+      --card-bg: #131722;
+      --card-border: #23293d;
+      --primary: #00e5ff;
+      --primary-glow: rgba(0, 229, 255, 0.35);
+      --secondary: #7b2cbf;
+      --success: #00e676;
+      --text-main: #ffffff;
+      --text-muted: #8b949e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: 85px;
+      overflow-x: hidden;
+    }
+
+    /* الهيدر العلوي */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      background: linear-gradient(180deg, rgba(19,23,34,0.95) 0%, rgba(9,11,16,0) 100%);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(8px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      box-shadow: 0 0 12px var(--primary-glow);
+    }
+
+    .brand-name {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .badge-ton {
+      background: rgba(0, 229, 255, 0.12);
+      border: 1px solid rgba(0, 229, 255, 0.3);
+      color: var(--primary);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* التبويبات (الصفحات) */
+    .tab-content {
+      display: none;
+      padding: 10px 20px;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* بطاقة الرصيد */
+    .balance-card {
+      background: linear-gradient(145deg, #161c2c, #0f131e);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 24px 20px;
+      text-align: center;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    }
+
+    .balance-label {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+
+    .balance-amount {
+      font-size: 40px;
+      font-weight: 800;
+      color: #fff;
+      text-shadow: 0 0 15px var(--primary-glow);
+      direction: ltr;
+    }
+
+    .balance-symbol {
+      font-size: 16px;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    /* زر التعدين الدائري */
+    .mining-zone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 25px 0;
+    }
+
+    .mine-circle {
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      background: radial-gradient(circle at center, #1b2845 0%, #0d111d 70%);
+      border: 4px solid var(--card-border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: 0 0 30px rgba(0, 229, 255, 0.12);
+      transition: all 0.3s ease;
+    }
+
+    .mine-circle.mining {
+      border-color: var(--primary);
+      box-shadow: 0 0 40px var(--primary-glow), inset 0 0 25px rgba(0, 229, 255, 0.2);
+      animation: pulse 2s infinite;
+    }
+
+    .mine-circle.ready {
+      border-color: var(--success);
+      box-shadow: 0 0 40px rgba(0, 230, 118, 0.35);
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+
+    .mine-icon {
+      font-size: 42px;
+      margin-bottom: 6px;
+    }
+
+    .mine-timer {
+      font-size: 24px;
+      font-weight: 800;
+      direction: ltr;
+      color: var(--text-main);
+    }
+
+    .mine-status {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 15px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(90deg, var(--primary), #00b4d8);
+      color: #000;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 20px var(--primary-glow);
+      transition: transform 0.15s ease, opacity 0.2s;
+      margin-top: 15px;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary:disabled {
+      background: #23293d;
+      color: var(--text-muted);
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .btn-success {
+      background: linear-gradient(90deg, var(--success), #00c853);
+      box-shadow: 0 6px 20px rgba(0, 230, 118, 0.35);
+    }
+
+    /* البطاقات والمهام */
+    .section-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .task-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .task-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .task-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(0, 229, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .task-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .task-reward {
+      font-size: 12px;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .btn-task {
+      padding: 8px 16px;
+      border-radius: 10px;
+      border: none;
+      background: var(--primary);
+      color: #000;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-task.completed {
+      background: rgba(0, 230, 118, 0.15);
+      color: var(--success);
+      border: 1px solid rgba(0, 230, 118, 0.3);
+      cursor: default;
+    }
+
+    /* الإحصائيات والبطاقات */
+    .info-box {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .roadmap-step {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 14px;
+      align-items: flex-start;
+    }
+
+    .step-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--primary);
+      margin-top: 6px;
+      flex-shrink: 0;
+      box-shadow: 0 0 8px var(--primary);
+    }
+
+    .step-dot.pending {
+      background: var(--card-border);
+      box-shadow: none;
+    }
+
+    /* شريط التنقل السفلي */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(19, 23, 34, 0.96);
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0 16px;
+      z-index: 100;
+      backdrop-filter: blur(10px);
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.2s;
+      gap: 4px;
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+    }
+
+    .nav-icon {
+      font-size: 20px;
+    }
+
+    /* إشعار Toast */
+    .toast {
+      position: fixed;
+      top: 75px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--success);
+      color: #000;
+      padding: 10px 20px;
+      border-radius: 30px;
+      font-size: 13px;
+      font-weight: 800;
+      z-index: 999;
+      display: none;
+      box-shadow: 0 4px 15px rgba(0, 230, 118, 0.4);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- الهيدر -->
+  <div class="header">
+    <div class="brand">
+      <div class="brand-logo">N</div>
+      <div class="brand-name">Nexora Coin</div>
+    </div>
+    <div class="badge-ton">شبكة TON</div>
+  </div>
+
+  <!-- رسالة التنبيه -->
+  <div id="toast" class="toast"></div>
+
+  <!-- 1. تبويب التعدين (الرئيسية) -->
+  <div id="tab-home" class="tab-content active">
+    <div class="balance-card">
+      <div class="balance-label">إجمالي رصيدك الحالي</div>
+      <div class="balance-amount" id="balance-display">0.00</div>
+      <div class="balance-symbol">NXR COIN</div>
+    </div>
+
+    <div class="mining-zone">
+      <div class="mine-circle" id="mine-circle">
+        <div class="mine-icon" id="mine-icon">⛏️</div>
+        <div class="mine-timer" id="mine-timer">04:00:00</div>
+        <div class="mine-status" id="mine-status">جاهز لبدء التعدين</div>
+      </div>
+
+      <button class="btn-primary" id="mine-btn" onclick="handleMiningClick()">
+        ابدأ التعدين (+5 عملات / 4 ساعات)
+      </button>
+    </div>
+
+    <div class="info-box" style="text-align: center;">
+      <p style="font-size: 13px; color: var(--text-muted); line-height: 1.6;">
+        منصة <strong style="color:#fff;">Nexora Coin</strong> هي منصة إيردروب وتعدين سحابي مجانية.
+        اجمع عملاتك كل 4 ساعات قبل الإدراج الرسمي في المنصات والبورصات العالمية.
+      </p>
+    </div>
+  </div>
+
+  <!-- 2. تبويب المهام -->
+  <div id="tab-tasks" class="tab-content">
+    <div class="section-title">🎁 مهام الإيردروب اليومية</div>
+
+    <!-- مهمة قناة التليجرام -->
+    <div class="task-card">
+      <div class="task-info">
+        <div class="task-icon">📢</div>
+        <div>
+          <div class="task-title">الانضمام لقناة التليجرام</div>
+          <div class="task-reward">+10 عملات NXR</div>
+        </div>
+      </div>
+      <button class="btn-task" id="btn-task-tg" onclick="completeTelegramTask()">انضم</button>
+    </div>
+
+    <!-- مهمة المشاركة -->
+    <div class="task-card">
+      <div class="task-info">
+        <div class="task-icon">🚀</div>
+        <div>
+          <div class="task-title">مشاركة المنصة مع صديق</div>
+          <div class="task-reward">+10 عملات NXR</div>
+        </div>
+      </div>
+      <button class="btn-task" id="btn-task-share" onclick="completeShareTask()">مشاركة</button>
+    </div>
+  </div>
+
+  <!-- 3. تبويب الأصدقاء والإحالات -->
+  <div id="tab-friends" class="tab-content">
+    <div class="section-title">👥 دعوة الأصدقاء</div>
+    <div class="info-box" style="text-align: center;">
+      <div style="font-size: 40px; margin-bottom: 10px;">🤝</div>
+      <h3 style="margin-bottom: 8px;">احصل على 10 عملات لكل دعوة!</h3>
+      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">
+        شارك رابطك الخاص مع أصدقائك لزيادة رصيدك من عملة Nexora قبل موعد الإدراج.
+      </p>
+      <div style="background: #090b10; padding: 12px; border-radius: 10px; border: 1px dashed var(--card-border); font-size: 13px; direction: ltr; margin-bottom: 14px; color: var(--primary);" id="ref-link">
+        https://t.me/NexoraCoinTonBot
+      </div>
+      <button class="btn-primary" onclick="copyRefLink()">نسخ رابط الدعوة</button>
+      <button class="btn-primary" style="background: linear-gradient(90deg, #7b2cbf, #5a189a); color: #fff; box-shadow: none; margin-top: 10px;" onclick="completeShareTask()">مشاركة مباشرة في تليجرام (+10)</button>
+    </div>
+  </div>
+
+  <!-- 4. تبويب المحفظة وخارطة الطريق -->
+  <div id="tab-wallet" class="tab-content">
+    <div class="section-title">💼 المحفظة والإدراج</div>
+
+    <div class="info-box" style="text-align: center;">
+      <div class="balance-label">الرصيد المؤهل للإيردروب</div>
+      <div class="balance-amount" style="font-size: 32px;" id="wallet-balance">0.00</div>
+      <div class="balance-symbol">NXR COIN</div>
+      <button class="btn-primary" style="margin-top: 15px;" disabled>ربط محفظة TON (قريباً)</button>
+    </div>
+
+    <div class="section-title" style="margin-top: 20px;">🗺️ خارطة الطريق للإدراج</div>
+    <div class="info-box">
+      <div class="roadmap-step">
+        <div class="step-dot"></div>
+        <div>
+          <div style="font-weight: 700; font-size: 14px;">المرحلة 1: إطلاق التعدين</div>
+          <div style="font-size: 12px; color: var(--text-muted);">تفعيل التعدين كل 4 ساعات ومهام المجتمع (مكتمل).</div>
+        </div>
+      </div>
+      <div class="roadmap-step">
+        <div class="step-dot pending"></div>
+        <div>
+          <div style="font-weight: 700; font-size: 14px;">المرحلة 2: ربط محفظة TON</div>
+          <div style="font-size: 12px; color: var(--text-muted);">تفعيل ربط المحافظ وتوثيق أرصدة المستخدمين.</div>
+        </div>
+      </div>
+      <div class="roadmap-step" style="margin-bottom: 0;">
+        <div class="step-dot pending"></div>
+        <div>
+          <div style="font-weight: 700; font-size: 14px;">المرحلة 3: الإدراج في البورصات</div>
+          <div style="font-size: 12px; color: var(--text-muted);">توزيع الإيردروب وبدء التداول الرسمي على المنصات.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- شريط التنقل السفلي -->
+  <div class="bottom-nav">
+    <div class="nav-item active" onclick="switchTab('tab-home', this)">
+      <div class="nav-icon">⛏️</div>
+      <div>التعدين</div>
+    </div>
+    <div class="nav-item" onclick="switchTab('tab-tasks', this)">
+      <div class="nav-icon">🎁</div>
+      <div>المهام</div>
+    </div>
+    <div class="nav-item" onclick="switchTab('tab-friends', this)">
+      <div class="nav-icon">👥</div>
+      <div>الأصدقاء</div>
+    </div>
+    <div class="nav-item" onclick="switchTab('tab-wallet', this)">
+      <div class="nav-icon">💼</div>
+      <div>المحفظة</div>
+    </div>
+  </div>
+
+  <script>
+    // إعدادات المشروع (يمكنك تعديل الروابط والأرقام من هنا بسهولة)
+    const CONFIG = {
+      botUsername: "NexoraCoinTonBot",
+      telegramChannelUrl: "https://t.me/NexoraCoinTonBot", // ضع هنا رابط قناتك الفعلي
+      miningDurationMs: 4 * 60 * 60 * 1000, // 4 ساعات بالملي ثانية
+      miningReward: 5,       // مكافأة كل دورة تعدين (4 ساعات)
+      channelReward: 10,     // مكافأة الانضمام للقناة
+      shareReward: 10        // مكافأة المشاركة
+    };
+
+    // تهيئة تطبيق تليجرام
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    // حالة التطبيق المحفوظة في جهاز المستخدم
+    let state = {
+      balance: parseFloat(localStorage.getItem('nxr_balance')) || 0,
+      miningStartTime: parseInt(localStorage.getItem('nxr_mining_start')) || null,
+      tgTaskDone: localStorage.getItem('nxr_task_tg') === 'true',
+      shareCount: parseInt(localStorage.getItem('nxr_share_count')) || 0
+    };
+
+    // إظهار الإشعار
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.innerText = msg;
+      toast.style.display = 'block';
+      setTimeout(() => { toast.style.display = 'none'; }, 2800);
+    }
+
+    // تحديث الواجهة والأرصدة
+    function updateUI() {
+      document.getElementById('balance-display').innerText = state.balance.toFixed(2);
+      document.getElementById('wallet-balance').innerText = state.balance.toFixed(2);
+
+      // حالة مهمة القناة
+      const tgBtn = document.getElementById('btn-task-tg');
+      if (state.tgTaskDone) {
+        tgBtn.innerText = 'تم ✓';
+        tgBtn.classList.add('completed');
+        tgBtn.disabled = true;
+      }
+    }
+
+    // حفظ البيانات
+    function saveState() {
+      localStorage.setItem('nxr_balance', state.balance);
+      if (state.miningStartTime) {
+        localStorage.setItem('nxr_mining_start', state.miningStartTime);
+      } else {
+        localStorage.removeItem('nxr_mining_start');
+      }
+      localStorage.setItem('nxr_task_tg', state.tgTaskDone);
+      localStorage.setItem('nxr_share_count', state.shareCount);
+      updateUI();
+    }
+
+    // التبديل بين التبويبات
+    function switchTab(tabId, navEl) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      navEl.classList.add('active');
+    }
+
+    // تحديث عداد التعدين
+    function updateMiningTimer() {
+      const circle = document.getElementById('mine-circle');
+      const timerEl = document.getElementById('mine-timer');
+      const statusEl = document.getElementById('mine-status');
+      const btn = document.getElementById('mine-btn');
+      const icon = document.getElementById('mine-icon');
+
+      if (!state.miningStartTime) {
+        circle.className = 'mine-circle';
+        icon.innerText = '⛏️';
+        timerEl.innerText = '04:00:00';
+        statusEl.innerText = 'جاهز لبدء التعدين';
+        btn.className = 'btn-primary';
+        btn.innerText = `ابدأ التعدين (+${CONFIG.miningReward} عملات / 4 ساعات)`;
+        btn.disabled = false;
+        return;
+      }
+
+      const elapsed = Date.now() - state.miningStartTime;
+      const remaining = CONFIG.miningDurationMs - elapsed;
+
+      if (remaining <= 0) {
+        circle.className = 'mine-circle ready';
+        icon.innerText = '💎';
+        timerEl.innerText = '00:00:00';
+        statusEl.innerText = 'انتهت الدورة! استلم عملاتك';
+        btn.className = 'btn-primary btn-success';
+        btn.innerText = `استلام +${CONFIG.miningReward} عملات NXR`;
+        btn.disabled = false;
+      } else {
+        circle.className = 'mine-circle mining';
+        icon.innerText = '⚡';
+        const hrs = Math.floor(remaining / (1000 * 60 * 60));
+        const mins = Math.floor((remaining % (1000 * 60 * 60)) / (1000 * 60));
+        const secs = Math.floor((remaining % (1000 * 60)) / 1000);
+        timerEl.innerText =
+          String(hrs).padStart(2, '0') + ':' +
+          String(mins).padStart(2, '0') + ':' +
+          String(secs).padStart(2, '0');
+        statusEl.innerText = 'جاري التعدين الآن...';
+        btn.className = 'btn-primary';
+        btn.innerText = 'التعدين قيد التشغيل';
+        btn.disabled = true;
+      }
+    }
+
+    // الضغط على زر التعدين / الاستلام
+    function handleMiningClick() {
+      if (!state.miningStartTime) {
+        state.miningStartTime = Date.now();
+        saveState();
+        updateMiningTimer();
+        showToast('تم بدء دورة التعدين (4 ساعات) ⚡');
+      } else {
+        const elapsed = Date.now() - state.miningStartTime;
+        if (elapsed >= CONFIG.miningDurationMs) {
+          state.balance += CONFIG.miningReward;
+          state.miningStartTime = null;
+          saveState();
+          updateMiningTimer();
+          showToast(`مبروك! تم إضافة +${CONFIG.miningReward} عملات NXR`);
+        }
+      }
+    }
+
+    // مهمة الانضمام لقناة التليجرام (+10 عملات)
+    function completeTelegramTask() {
+      if (state.tgTaskDone) return;
+      if (tg) {
+        tg.openTelegramLink(CONFIG.telegramChannelUrl);
+      } else {
+        window.open(CONFIG.telegramChannelUrl, '_blank');
+      }
+
+      setTimeout(() => {
+        state.tgTaskDone = true;
+        state.balance += CONFIG.channelReward;
+        saveState();
+        showToast(`تم التحقق! حصلت على +${CONFIG.channelReward} عملات`);
+      }, 2000);
+    }
+
+    // مهمة مشاركة الرابط (+10 عملات)
+    function completeShareTask() {
+      const shareText = encodeURIComponent('انضم لمنصة Nexora Coin للتعدين كل 4 ساعات قبل الإدراج في البورصات! 🚀');
+      const shareUrl = encodeURIComponent(`https://t.me/${CONFIG.botUsername}`);
+      const tgShareLink = `https://t.me/share/url?url=${shareUrl}&text=${shareText}`;
+
+      if (tg) {
+        tg.openTelegramLink(tgShareLink);
+      } else {
+        window.open(tgShareLink, '_blank');
+      }
+
+      state.shareCount += 1;
+      state.balance += CONFIG.shareReward;
+      saveState();
+      showToast(`شكراً لمشاركتك! +${CONFIG.shareReward} عملات NXR`);
+    }
+
+    // نسخ رابط الدعوة
+    function copyRefLink() {
+      const link = document.getElementById('ref-link').innerText;
+      navigator.clipboard.writeText(link).then(() => {
+        showToast('تم نسخ رابط الدعوة بنجاح 📋');
+      });
+    }
+
+    // التشغيل الأولي
+    updateUI();
+    updateMiningTimer();
+    setInterval(updateMiningTimer, 1000);
+  </script>
+</body>
+</html>
