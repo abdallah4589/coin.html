@@ -1,1 +1,1 @@
-# coin.html
+nexora-coin.html
